@@ -45,8 +45,8 @@ const WHEN =
 const WHERE_TO_START =
   "First call by question: biggest liquidations, get_liquidation_summary (rows: get_liquidations); liquidation levels, get_liquidation_map; funding now, get_mark_prices (history: get_funding_rates); a price, get_price (history: get_candles); what is moving, get_markets_snapshot or get_open_interest_changes; top traders, get_top_traders; a wallet, get_user_state, then get_user_pnl_series. list_markets with q finds a market name.";
 const SQL = "For anything else call describe_data, then run_query with ClickHouse SQL over the hl.* tables.";
-const NOTICE = "A result can start with a notice and an error can end with a step for the user; pass it on.";
-const CREDITS = "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or status.";
+const NOTICE = "A result can start with a notice about the data, and an error can end with what would lift it; use them as you see fit.";
+const CREDITS = "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or get_status.";
 const KEYLESS = "Keyless use allows 30 requests a minute, 100 credits a day and 24 hours of history";
 const LIMITS = "Limits: https://docs.ironflow.sh/concepts/rate-limits.";
 const DATA_INSTRUCTIONS = `${SCOPE} Every tool only reads. ${WHEN} ${WHERE_TO_START} ${SQL} ${NOTICE} ${CREDITS} ${KEYLESS}. ${LIMITS}`;
