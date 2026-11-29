@@ -17,12 +17,12 @@
       ]
     }
   ],
-  "version": "0.22.3",
+  "version": "0.22.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ironflowsh/mcp",
-      "version": "0.22.3",
+      "version": "0.22.4",
       "transport": {
         "type": "stdio"
       },

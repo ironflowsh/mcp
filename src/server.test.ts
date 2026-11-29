@@ -83,7 +83,11 @@ describe("first contact", () => {
     ]) {
       expect(instructions, pair).toContain(pair);
     }
-    expect(instructions).toContain("an error can end with a step for the user; pass it on.");
+    expect(instructions).toContain("an error can end with what would lift it; use them as you see fit.");
+    // Notices are data caveats, not orders to relay (Aeon review, 2026-11-28).
+    expect(instructions).not.toContain("pass it on");
+    // The free status tool is called get_status.
+    expect(instructions).toContain("none for describe_data or get_status.");
     // Older Claude Code builds cut server instructions at 2 KB.
     expect(instructions.length).toBeLessThan(2048);
     expect(instructions).not.toContain("—");
@@ -151,7 +155,7 @@ describe("toolsets", () => {
     expect(instructions).not.toMatch(/alert|x402|pay per call|free key|ironflow\.sh\/key/i);
     expect(instructions).toContain("Every tool only reads.");
     expect(instructions).toContain(
-      "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or status. Keyless use allows 30 requests a minute, 100 credits a day and 24 hours of history. Limits: https://docs.ironflow.sh/concepts/rate-limits."
+      "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or get_status. Keyless use allows 30 requests a minute, 100 credits a day and 24 hours of history. Limits: https://docs.ironflow.sh/concepts/rate-limits."
     );
     expect(client.getServerVersion()?.description).not.toMatch(/alert/i);
     for (const name of ["create_liquidation_alert", "delete_liquidation_alert", "test_liquidation_alert"]) {
