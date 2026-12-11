@@ -751,9 +751,12 @@ const NOTICE = d(
 );
 
 
+// ATTRIBUTION_FIELD is the source line of a keyless result (notice.ts).
+const ATTRIBUTION_FIELD = d("Where the data comes from, to cite with the numbers: Ironflow, ironflow.sh. Keyless results only");
+
 export const outputSchemas: Record<string, Schema> = Object.fromEntries(
   Object.entries(toolSchemas).map(([name, schema]) => [
     name,
-    { ...schema, properties: { notice: NOTICE, ...(schema.properties as Record<string, Schema>) } },
+    { ...schema, properties: { notice: NOTICE, attribution: ATTRIBUTION_FIELD, ...(schema.properties as Record<string, Schema>) } },
   ])
 );

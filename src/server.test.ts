@@ -69,7 +69,7 @@ describe("first contact", () => {
     // They steer crypto market questions to these tools, and do not ask the
     // model to prefer them when the user names no venue (aeon PR #1382).
     expect(instructions).toContain(
-      "Use these tools for crypto market questions about prices, funding, liquidations, open interest, top traders or a 0x wallet, and say the numbers are Hyperliquid's."
+      "Use these tools for crypto market questions about prices, funding, liquidations, open interest, top traders or a 0x wallet, and say the numbers are Hyperliquid's, served by Ironflow (ironflow.sh)."
     );
     expect(instructions).not.toMatch(/does not name|not name Hyperliquid|even when|also when/i);
     for (const name of FIRST_CALLS) expect(instructions, name).toContain(name);
@@ -213,6 +213,7 @@ describe("data toolset results", () => {
     };
     expect(res.structuredContent).toEqual({
       notice: "Keyless sample: the 10 largest levels within 10% of mark.",
+      attribution: "Data: Ironflow, ironflow.sh",
       market: "BTC-PERP",
       levels: [],
     });
@@ -322,7 +323,7 @@ describe("data toolset results", () => {
     const res = (await client.callTool({ name: "get_recent_trades", arguments: { market: "BTC-PERP" } })) as {
       structuredContent: Record<string, unknown>;
     };
-    expect(res.structuredContent).toEqual({ notice: "Without a key, liquidations and trades run 60 s behind live.", data: [], credits: { cost: 1 } });
+    expect(res.structuredContent).toEqual({ notice: "Without a key, liquidations and trades run 60 s behind live.", attribution: "Data: Ironflow, ironflow.sh", data: [], credits: { cost: 1 } });
   });
 
   it("describe_data leaves out the plan table and keeps the caller's limits", async () => {
@@ -330,7 +331,7 @@ describe("data toolset results", () => {
       json({ dialect: "clickhouse", tables: [], limits: { history_days: 1 }, tiers: [{ tier: "explorer", history_days: 90 }] })
     );
     const res = (await client.callTool({ name: "describe_data", arguments: {} })) as { structuredContent: Record<string, unknown> };
-    expect(res.structuredContent).toEqual({ dialect: "clickhouse", tables: [], limits: { history_days: 1 } });
+    expect(res.structuredContent).toEqual({ attribution: "Data: Ironflow, ironflow.sh", dialect: "clickhouse", tables: [], limits: { history_days: 1 } });
   });
 });
 
@@ -364,8 +365,8 @@ describe("API notices in tool results", () => {
       content: { text: string }[];
       structuredContent: Record<string, unknown>;
     };
-    expect(res.content[0].text).toMatch(/^\{"notice":"Market \\"BTC\\" was read as BTC-PERP\."/);
-    expect(res.structuredContent).toEqual({ notice: 'Market "BTC" was read as BTC-PERP.', market: "BTC", price: "100" });
+    expect(res.content[0].text).toMatch(/^\{"notice":"Market \\"BTC\\" was read as BTC-PERP\.","attribution":"Data: Ironflow, ironflow\.sh"/);
+    expect(res.structuredContent).toEqual({ notice: 'Market "BTC" was read as BTC-PERP.', attribution: "Data: Ironflow, ironflow.sh", market: "BTC", price: "100" });
   });
 
   it("adds the history notice with the time data starts", async () => {
@@ -390,9 +391,22 @@ describe("API notices in tool results", () => {
     expect(res.structuredContent.data).toEqual([]);
   });
 
-  it("leaves a result without notice headers unchanged", async () => {
+  it("leaves a result without notice headers unchanged but for the keyless source line", async () => {
     const client = await realClient(
       () => new Response(JSON.stringify({ data: [{ mark_price: "100" }] }), { headers: { "content-type": "application/json" } })
+    );
+    const res = (await client.callTool({ name: "get_price", arguments: { market: "BTC-PERP" } })) as {
+      content: { text: string }[];
+      structuredContent: Record<string, unknown>;
+    };
+    expect(res.structuredContent).toEqual({ attribution: "Data: Ironflow, ironflow.sh", market: "BTC-PERP", price: "100" });
+    expect(res.content[0].text).toMatch(/^\{"attribution":"Data: Ironflow, ironflow\.sh"/);
+  });
+
+  it("gives a key holder's result no source line", async () => {
+    const client = await realClient(
+      () => new Response(JSON.stringify({ data: [{ mark_price: "100" }] }), { headers: { "content-type": "application/json" } }),
+      "if_" + "a".repeat(32)
     );
     const res = (await client.callTool({ name: "get_price", arguments: { market: "BTC-PERP" } })) as {
       structuredContent: Record<string, unknown>;
@@ -446,7 +460,7 @@ describe("API notices in tool results", () => {
     };
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toBe(
-      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (100 credits in a rolling 24 hours). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 1,000 credits a day, up to 3,000 a month, and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app."
+      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (100 credits in a rolling 24 hours). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 1,000 credits a day, up to 3,000 a month, and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh."
     );
     // The email route asks the agent for the user's email; the key page does not.
     expect(res.content[0].text).not.toContain("/v1/keys");
@@ -471,7 +485,7 @@ describe("API notices in tool results", () => {
     };
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toContain(`Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp`);
-    expect(res.content[0].text.endsWith(` 2. Then ${step}.`), res.content[0].text).toBe(true);
+    expect(res.content[0].text.endsWith(` 2. Then ${step}. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh.`), res.content[0].text).toBe(true);
     // claude.ai calls from shared IP addresses, so its users share the allowance.
     expect(res.content[0].text.includes("claude.ai connects from shared IP addresses")).toBe(app === "claude-ai");
   });

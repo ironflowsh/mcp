@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachNotice, enumNotice, formatNotices, readNotice } from "./notice.js";
+import { ATTRIBUTION, attachAttribution, attachNotice, enumNotice, formatNotices, readNotice } from "./notice.js";
 
 const KEYLESS_NOTICE =
   "keyless access reaches 24 hours back, so data starts at X-Ironflow-History-Clamped. A free key reaches 14 days: https://ironflow.sh/key";
@@ -111,5 +111,14 @@ describe("enumNotice", () => {
     expect(formatNotices([{ notice: ours }, { notice: ours }, { requestedMarket: "BTC", market: "BTC-PERP" }])).toBe(
       `${ours} Market "BTC" was read as BTC-PERP.`
     );
+  });
+});
+
+describe("attachAttribution", () => {
+  it("puts the source line after the notice and before the data", () => {
+    expect(ATTRIBUTION).toBe("Data: Ironflow, ironflow.sh");
+    expect(Object.keys(attachAttribution({ notice: "n", market: "BTC-PERP" }))).toEqual(["notice", "attribution", "market"]);
+    expect(Object.keys(attachAttribution({ market: "BTC-PERP" }))).toEqual(["attribution", "market"]);
+    expect(attachAttribution({ result: "text" })).toEqual({ attribution: ATTRIBUTION, result: "text" });
   });
 });

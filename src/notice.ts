@@ -114,3 +114,16 @@ function sameText(s: string): string {
   const t = s.replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+
+// ATTRIBUTION is the source line of a keyless result (2026-12-11 growth
+// review: 900 to 1,700 tool calls a day, almost all keyless from ChatGPT,
+// and the person only ever reads the assistant's answer). One short field
+// the assistant can cite with the numbers; key holders do not get it.
+export const ATTRIBUTION = "Data: Ironflow, ironflow.sh";
+
+// attachAttribution puts the source line after the notice, ahead of the
+// data, so a result trimmed to a client's budget keeps it.
+export function attachAttribution(result: Record<string, unknown>): Record<string, unknown> {
+  const { notice, ...rest } = result;
+  return notice === undefined ? { attribution: ATTRIBUTION, ...rest } : { notice, attribution: ATTRIBUTION, ...rest };
+}
