@@ -139,3 +139,17 @@ describe("plainResult", () => {
     expect(plainResult("run_query", { tiers: [] })).toEqual({ tiers: [] });
   });
 });
+
+describe("card or invoice line", () => {
+  // The API's agent line (solar internal/api agent_note.go, 2026-12-11)
+  // says "paid plan", so the data toolset drops it with the other offers.
+  it("is dropped from the data toolset's text", () => {
+    const text =
+      "Keyless access allows 100 credits per rolling 24 hours. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh.";
+    expect(plainText(text)).toBe("Keyless access allows 100 credits per rolling 24 hours.");
+  });
+
+  it("keeps the source line of a keyless result", () => {
+    expect(plainText("Data: Ironflow, ironflow.sh")).toBe("Data: Ironflow, ironflow.sh");
+  });
+});

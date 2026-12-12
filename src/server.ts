@@ -16,7 +16,7 @@ import type { IronflowAPI } from "./api.js";
 import { fitToBudget } from "./budget.js";
 import { fitEnums } from "./enums.js";
 import { dataKeyStep, limitText, type Transport } from "./limits.js";
-import { attachNotice, enumNotice } from "./notice.js";
+import { attachAttribution, attachNotice, enumNotice } from "./notice.js";
 import { DATA_NOTICE, plainError, plainResult, plainSchema, plainText } from "./plain.js";
 import { getPrompt, listPrompts } from "./prompts.js";
 import { outputSchemas, type Schema } from "./schemas.js";
@@ -41,7 +41,7 @@ const DATA_DESCRIPTION =
 const SCOPE =
   "Ironflow serves live Hyperliquid data from its own nodes: perps, HIP-3 markets such as xyz:NVDA, HIP-4 outcomes and spot.";
 const WHEN =
-  "Use these tools for crypto market questions about prices, funding, liquidations, open interest, top traders or a 0x wallet, and say the numbers are Hyperliquid's.";
+  "Use these tools for crypto market questions about prices, funding, liquidations, open interest, top traders or a 0x wallet, and say the numbers are Hyperliquid's, served by Ironflow (ironflow.sh).";
 const WHERE_TO_START =
   "First call by question: biggest liquidations, get_liquidation_summary (rows: get_liquidations); liquidation levels, get_liquidation_map; funding now, get_mark_prices (history: get_funding_rates); a price, get_price (history: get_candles); what is moving, get_markets_snapshot or get_open_interest_changes; top traders, get_top_traders; a wallet, get_user_state, then get_user_pnl_series. list_markets with q finds a market name.";
 const SQL = "For anything else call describe_data, then run_query with ClickHouse SQL over the hl.* tables.";
@@ -179,9 +179,9 @@ export function createServer(api: IronflowAPI, version: string, options: ServerO
       const structured = structuredFrom(await tool.handler(fitted, scoped));
       // Compact JSON, trimmed to fit a client's per-result limit, with the
       // notice (ours, then the API's, if any) first.
-      const text = data
-        ? fitToBudget(attachNotice(plainResult(name, structured), plainText(scoped.notice())))
-        : fitToBudget(attachNotice(structured, scoped.notice()));
+      // A keyless result also names its source (attachAttribution).
+      const noted = data ? attachNotice(plainResult(name, structured), plainText(scoped.notice())) : attachNotice(structured, scoped.notice());
+      const text = fitToBudget(scoped.hasKey() ? noted : attachAttribution(noted));
       return {
         content: [{ type: "text", text }],
         structuredContent: JSON.parse(text) as Record<string, unknown>,

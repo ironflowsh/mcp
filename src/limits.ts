@@ -41,6 +41,16 @@ export function keyHelp(client: string | undefined, transport: Transport): strin
   return `get a free key at ${KEY_PAGE} (it takes a minute and gives 1,000 credits a day, up to 3,000 a month, and 14 days of history), then ${connectStep(client, transport)}`;
 }
 
+// PLANS_PAGE is the plans page, tagged like KEY_PAGE.
+export const PLANS_PAGE = "https://ironflow.sh/pricing?utm_source=mcp";
+
+// MORE_THAN_FREE closes the keyless daily limit (2026-12-11 growth review:
+// ChatGPT's keyless callers hit it about 1,600 times a week, and many people
+// it sends have no crypto wallet): the plans page, and that a paid plan can
+// be bought by card or invoice by email (there is no card checkout). The
+// data toolset never shows it: it keeps the API's own refusal (plain.ts).
+export const MORE_THAN_FREE = `For more than a free key, the plans are at ${PLANS_PAGE}. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh.`;
+
 // keySteps is the same as two numbered steps, for the daily limit, where
 // the key is the only way on (0.21.2, 2026-11-22: hosted MCP callers hit the
 // keyless daily limit 174 times in a week, and one account behind it has a key).
@@ -108,7 +118,7 @@ export function limitText(error: unknown, ctx: LimitContext): string | undefined
     const back = error.retryAfterS
       ? `Every Ironflow tool fails for ${waitFor(error.retryAfterS)}, so make no more Ironflow calls until then.`
       : "Every Ironflow tool fails for now, so make no more Ironflow calls.";
-    return `Ironflow API error ${error.status} KEYLESS_DAILY_LIMIT: ${usedUp(error.message, credits, ctx)} ${back} Tell the user, in two steps: ${keySteps(ctx.client, ctx.transport)}.`;
+    return `Ironflow API error ${error.status} KEYLESS_DAILY_LIMIT: ${usedUp(error.message, credits, ctx)} ${back} Tell the user, in two steps: ${keySteps(ctx.client, ctx.transport)}. ${MORE_THAN_FREE}`;
   }
   // A per-minute limit passes by itself: the agent waits, and the key is
   // only an option.
