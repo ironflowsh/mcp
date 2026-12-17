@@ -11,7 +11,7 @@ MCP server for [Ironflow](https://ironflow.sh), the Hyperliquid data layer: Hype
 - 42 read data, including `run_query` for read-only SQL over every fill, wallet, funding and liquidation table.
 - 4 manage alerts that Ironflow posts to your Discord, Slack, Telegram or webhook: liquidations, warnings before watched wallets are liquidated, and Ironflow Edge signals.
 
-No API key needed to start: keyless calls get 30 requests a minute, 100 credits a day and 24 hours of history. A free key from [ironflow.sh/key](https://ironflow.sh/key) gives 60 requests a minute, 1,000 credits a day (up to 3,000 a month) and 14 days of history. A read costs 1 credit, analytics 5 and SQL 10 (see [Limits](#limits)). Agents with a USDC wallet on Base can also pay per call with x402, from $0.001, with no key and no credits ([pay per call](https://docs.ironflow.sh/guides/pay-per-call)).
+No API key needed to start: keyless calls get 30 requests a minute, 100 credits a day and 24 hours of history. A free key from [ironflow.sh/key](https://ironflow.sh/key) gives 60 requests a minute, 3,000 credits a month and 14 days of history. A read costs 1 credit, analytics 5 and SQL 10 (see [Limits](#limits)). Agents with a USDC wallet on Base can also pay per call with x402, from $0.001, with no key and no credits ([pay per call](https://docs.ironflow.sh/guides/pay-per-call)).
 
 ## Install
 
