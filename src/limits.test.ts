@@ -9,6 +9,8 @@ describe("waitFor", () => {
     [600, "about 10 minutes"],
     [3600, "about an hour"],
     [22347, "about 6 hours"],
+    [47 * 3600, "about 47 hours"],
+    [10 * 86400 + 3600, "about 10 days"],
   ])("%i s reads %s", (seconds, text) => {
     expect(waitFor(seconds)).toBe(text);
   });
@@ -26,7 +28,7 @@ describe("connectStep", () => {
 
 describe("limitText", () => {
   const daily = new ApiError(
-    "Ironflow API error 402 KEYLESS_DAILY_LIMIT: keyless access allows 100 credits per rolling 24 hours from one IP",
+    "Ironflow API error 402 KEYLESS_DAILY_LIMIT: Keyless access allows 300 credits a month from one IP and they are used up until 1 January 00:00 UTC.",
     402,
     "KEYLESS_DAILY_LIMIT"
   );
@@ -38,7 +40,7 @@ describe("limitText", () => {
   });
 
   it("says not to retry when the API gives no Retry-After", () => {
-    expect(limitText(daily, { keyed: false, transport: "http" })).toContain("(100 credits in a rolling 24 hours). Every Ironflow tool fails for now, so make no more Ironflow calls. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key");
+    expect(limitText(daily, { keyed: false, transport: "http" })).toContain("(300 credits a month). Every Ironflow tool fails for now, so make no more Ironflow calls. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key");
   });
 
   it("names the claude.ai conversation or the claude.ai total when one ran out", () => {
