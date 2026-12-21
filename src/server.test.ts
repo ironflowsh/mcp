@@ -92,7 +92,7 @@ describe("first contact", () => {
     expect(instructions.length).toBeLessThan(2048);
     expect(instructions).not.toContain("—");
     // Limits are in credits since 0.19.3; requests a day are gone.
-    expect(instructions).toContain("100 credits a day");
+    expect(instructions).toContain("300 credits a month");
     expect(instructions).toContain("https://docs.ironflow.sh/concepts/rate-limits");
     expect(instructions).not.toMatch(/\bper day\b|300 a day|requests a day/);
   });
@@ -155,7 +155,7 @@ describe("toolsets", () => {
     expect(instructions).not.toMatch(/alert|x402|pay per call|free key|ironflow\.sh\/key/i);
     expect(instructions).toContain("Every tool only reads.");
     expect(instructions).toContain(
-      "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or get_status. Keyless use allows 30 requests a minute, 100 credits a day and 24 hours of history. Limits: https://docs.ironflow.sh/concepts/rate-limits."
+      "Each call costs credits: 1 for a read, 5 for analytics, 10 for run_query, none for describe_data or get_status. Keyless use allows 30 requests a minute, 300 credits a month and 24 hours of history. Limits: https://docs.ironflow.sh/concepts/rate-limits."
     );
     expect(client.getServerVersion()?.description).not.toMatch(/alert/i);
     for (const name of ["create_liquidation_alert", "delete_liquidation_alert", "test_liquidation_alert"]) {
@@ -446,7 +446,7 @@ describe("API notices in tool results", () => {
         error: {
           code: "KEYLESS_DAILY_LIMIT",
           message:
-            'keyless access allows 100 credits per rolling 24 hours from one IP; the next call is allowed in about 6 hours (Retry-After). Get a free key for 1,000 credits a day, 60 requests per minute and 14 days of history, and send it as "Authorization: Bearer if_...": https://ironflow.sh/key, or POST https://api.ironflow.sh/v1/keys with {"email": "you@example.com"}',
+            'Keyless access allows 300 credits a month from one IP and they are used up until 1 January 00:00 UTC. Get a free key for 1,000 credits a day, 60 requests per minute and 14 days of history, and send it as "Authorization: Bearer if_...": https://ironflow.sh/key, or POST https://api.ironflow.sh/v1/keys with {"email": "you@example.com"}',
         },
       }),
       { status: 402, headers: { "content-type": "application/json", "Retry-After": "22347" } }
@@ -460,7 +460,7 @@ describe("API notices in tool results", () => {
     };
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toBe(
-      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (100 credits in a rolling 24 hours). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 3,000 credits a month and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh."
+      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (300 credits a month). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 3,000 credits a month and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh."
     );
     // The email route asks the agent for the user's email; the key page does not.
     expect(res.content[0].text).not.toContain("/v1/keys");

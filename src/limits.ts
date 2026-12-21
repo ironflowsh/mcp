@@ -78,7 +78,8 @@ export function waitFor(seconds: number): string {
   if (seconds < 90) return "about a minute";
   if (seconds < 3600) return `about ${Math.round(seconds / 60)} minutes`;
   const hours = Math.round(seconds / 3600);
-  return hours === 1 ? "about an hour" : `about ${hours} hours`;
+  if (hours < 48) return hours === 1 ? "about an hour" : `about ${hours} hours`;
+  return `about ${Math.round(hours / 24)} days`;
 }
 
 export interface LimitContext {
@@ -101,7 +102,7 @@ function usedUp(message: string, credits: string, ctx: LimitContext): string {
   // users share one keyless allowance (it counts per IP).
   const shared =
     ctx.transport === "http" && isClaudeAI(ctx.client) ? " claude.ai connects from shared IP addresses, so its users share that allowance." : "";
-  return `the keyless allowance for this IP address is used up (${credits} credits in a rolling 24 hours).${shared}`;
+  return `the keyless allowance for this IP address is used up (${credits} credits a month).${shared}`;
 }
 
 // limitText is the error text for a keyless call that a free key would let
@@ -111,7 +112,7 @@ export function limitText(error: unknown, ctx: LimitContext): string | undefined
   if (ctx.keyed || !(error instanceof ApiError) || !error.code) return undefined;
   const help = keyHelp(ctx.client, ctx.transport);
   if (error.code === "KEYLESS_DAILY_LIMIT") {
-    const credits = /allows ([\d,]+) credits/.exec(error.message)?.[1] ?? "100";
+    const credits = /allows ([\d,]+) credits/.exec(error.message)?.[1] ?? "300";
     // Every tool shares the allowance, so the agent should stop rather than
     // try the next tool (a test session asking why HYPE moved tried three
     // more after the first refusal).
