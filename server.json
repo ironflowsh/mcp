@@ -17,18 +17,18 @@
       ]
     }
   ],
-  "version": "0.23.2",
+  "version": "0.23.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ironflowsh/mcp",
-      "version": "0.23.2",
+      "version": "0.23.3",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
-          "description": "Optional Ironflow API key. Keyless calls get 30 requests a minute, 300 credits a month and 24 hours of history; a free key from https://ironflow.sh/key gives 60 a minute, 3,000 credits a month and 14 days.",
+          "description": "Optional Ironflow API key. Keyless calls get 30 requests a minute, 300 credits a month and 24 hours of history; a free key from https://ironflow.sh/key gives 60 a minute, 1,000 credits a month and 14 days.",
           "isRequired": false,
           "format": "string",
           "isSecret": true,

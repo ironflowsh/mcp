@@ -38,7 +38,7 @@ export function connectStep(client: string | undefined, transport: Transport, ur
 
 // keyHelp is the free key and how to use it, as one clause for the user.
 export function keyHelp(client: string | undefined, transport: Transport): string {
-  return `get a free key at ${KEY_PAGE} (it takes a minute and gives 3,000 credits a month and 14 days of history), then ${connectStep(client, transport)}`;
+  return `get a free key at ${KEY_PAGE} (it takes a minute and gives 1,000 credits a month and 14 days of history), then ${connectStep(client, transport)}`;
 }
 
 // PLANS_PAGE is the plans page, tagged like KEY_PAGE.
@@ -55,7 +55,7 @@ export const MORE_THAN_FREE = `For more than a free key, the plans are at ${PLAN
 // the key is the only way on (0.21.2, 2026-11-22: hosted MCP callers hit the
 // keyless daily limit 174 times in a week, and one account behind it has a key).
 export function keySteps(client: string | undefined, transport: Transport): string {
-  return `1. Get a free key: ${KEY_PAGE} (one minute, no card; 3,000 credits a month and 14 days of history). 2. Then ${connectStep(client, transport)}`;
+  return `1. Get a free key: ${KEY_PAGE} (one minute, no card; 1,000 credits a month and 14 days of history). 2. Then ${connectStep(client, transport)}`;
 }
 
 // The codes a free key lifts for a keyless caller (the API's tierLimitCodes

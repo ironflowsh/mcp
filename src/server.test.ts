@@ -100,7 +100,7 @@ describe("first contact", () => {
   it("all: names the free key's credits", async () => {
     const client = await connect({}, []);
     expect(client.getInstructions()).toContain(
-      "a free key from https://ironflow.sh/key raises that to 60 a minute, 3,000 credits a month and 14 days."
+      "a free key from https://ironflow.sh/key raises that to 60 a minute, 1,000 credits a month and 14 days."
     );
   });
 
@@ -433,7 +433,7 @@ describe("API notices in tool results", () => {
       const res = (await client.callTool({ name, arguments: args })) as { isError?: boolean; content: { text: string }[] };
       expect(res.isError, name).toBe(true);
       expect(res.content[0].text, name).toBe(
-        `Error: ${name} needs an API key (a free key works). Tell the user: get a free key at https://ironflow.sh/key?utm_source=mcp (it takes a minute and gives 3,000 credits a month and 14 days of history), then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app.`
+        `Error: ${name} needs an API key (a free key works). Tell the user: get a free key at https://ironflow.sh/key?utm_source=mcp (it takes a minute and gives 1,000 credits a month and 14 days of history), then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app.`
       );
     }
     expect(fetchMock).not.toHaveBeenCalled();
@@ -460,7 +460,7 @@ describe("API notices in tool results", () => {
     };
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toBe(
-      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (300 credits a month). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 3,000 credits a month and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh."
+      "Error: Ironflow API error 402 KEYLESS_DAILY_LIMIT: the keyless allowance for this IP address is used up (300 credits a month). Every Ironflow tool fails for about 6 hours, so make no more Ironflow calls until then. Tell the user, in two steps: 1. Get a free key: https://ironflow.sh/key?utm_source=mcp (one minute, no card; 1,000 credits a month and 14 days of history). 2. Then set IRONFLOW_API_KEY=if_... in the Ironflow server's env and restart the app. For more than a free key, the plans are at https://ironflow.sh/pricing?utm_source=mcp. Without a crypto wallet, they can buy a paid plan by card or invoice: email hello@ironflow.sh."
     );
     // The email route asks the agent for the user's email; the key page does not.
     expect(res.content[0].text).not.toContain("/v1/keys");
