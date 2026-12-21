@@ -11,7 +11,7 @@ MCP server for [Ironflow](https://ironflow.sh), the Hyperliquid data layer: Hype
 - 42 read data, including `run_query` for read-only SQL over every fill, wallet, funding and liquidation table.
 - 4 manage alerts that Ironflow posts to your Discord, Slack, Telegram or webhook: liquidations, warnings before watched wallets are liquidated, and Ironflow Edge signals.
 
-No API key needed to start: keyless calls get 30 requests a minute, 100 credits a day and 24 hours of history. A free key from [ironflow.sh/key](https://ironflow.sh/key) gives 60 requests a minute, 3,000 credits a month and 14 days of history. A read costs 1 credit, analytics 5 and SQL 10 (see [Limits](#limits)). Agents with a USDC wallet on Base can also pay per call with x402, from $0.001, with no key and no credits ([pay per call](https://docs.ironflow.sh/guides/pay-per-call)).
+No API key needed to start: keyless calls get 30 requests a minute, 300 credits a month and 24 hours of history. A free key from [ironflow.sh/key](https://ironflow.sh/key) gives 60 requests a minute, 1,000 credits a month and 14 days of history. A read costs 1 credit, analytics 5 and SQL 10 (see [Limits](#limits)). Agents with a USDC wallet on Base can also pay per call with x402, from $0.001, with no key and no credits ([pay per call](https://docs.ironflow.sh/guides/pay-per-call)).
 
 ## Install
 
@@ -127,15 +127,15 @@ Every call costs credits: a read 1, analytics 5 (such as the liquidation map and
 
 | | Requests a minute | Credits | History |
 |---|---|---|---|
-| No key | 30 | 100 a day per IP (rolling 24 hours) | 24 hours |
-| Free key | 60 | 1,000 a day and 3,000 a month | 14 days |
-| Explorer, 49 USDC a month (39 a month paid yearly) | 100 | 25,000 a day | 90 days |
-| Builder, 149 USDC a month (119 a month paid yearly) | 1,000 | 250,000 a day | 1 year |
+| No key | 30 | 300 a month per IP (UTC month) | 24 hours |
+| Free key | 60 | 1,000 a month | 14 days |
+| Explorer, 59 USDC a month (47 a month paid yearly) | 100 | 10,000 a day | 90 days |
+| Builder, 199 USDC a month (159 a month paid yearly) | 1,000 | 50,000 a day | 1 year |
 | Pro, 499 USDC a month (399 a month paid yearly) | 3,000 | 1,000,000 a day | Every fill since 25 May 2025 |
 
 Explorer and every plan above it read the full history of liquidations (since 25 May 2025), funding rates (since 12 May 2023), open interest and mark and oracle prices (since 20 May 2023); the History column is every other endpoint.
 
-Builder and Pro include commercial use. Enterprise has no credit cap. Teams that want their own Hyperliquid node in Tokyo: [ironflow.sh/nodes](https://ironflow.sh/nodes). A keyless app that names itself in its `User-Agent` gets 300 credits a day across all its IPs. On the hosted server each claude.ai conversation gets 30 keyless credits a day of its own, up to 3,000 a day for all claude.ai conversations together. Key credits count per account, all its keys together, over the UTC day and, on a free key, the UTC month. Past them a tool returns an error: `KEYLESS_DAILY_LIMIT` without a key, `DAILY_QUOTA_EXCEEDED` (back at 00:00 UTC) or `MONTHLY_QUOTA_EXCEEDED` (free keys, back on the 1st at 00:00 UTC) with one. Without a key, a limit a free key lifts says when calls work again and how to add the key in the app in use (Claude Code, claude.ai, Cursor, VS Code or the local server). Plans: [ironflow.sh/upgrade](https://ironflow.sh/upgrade). Calls paid one by one with [x402](https://docs.ironflow.sh/guides/pay-per-call) (USDC on Base, from $0.001 a call, no key) cost no credits, have free key limits and are for personal use. Every limit: [docs.ironflow.sh/concepts/rate-limits](https://docs.ironflow.sh/concepts/rate-limits).
+Builder and Pro include commercial use. Enterprise has no credit cap. Teams that want their own Hyperliquid node in Tokyo: [ironflow.sh/nodes](https://ironflow.sh/nodes). A keyless app that names itself in its `User-Agent` gets 100 credits a day across all its IPs. On the hosted server each claude.ai conversation gets 30 keyless credits a day of its own, up to 3,000 a day for all claude.ai conversations together. Key credits count per account, all its keys together, over the UTC day and, on a free key, the UTC month. Past them a tool returns an error: `KEYLESS_DAILY_LIMIT` without a key, `DAILY_QUOTA_EXCEEDED` (back at 00:00 UTC) or `MONTHLY_QUOTA_EXCEEDED` (free keys, back on the 1st at 00:00 UTC) with one. Without a key, a limit a free key lifts says when calls work again and how to add the key in the app in use (Claude Code, claude.ai, Cursor, VS Code or the local server). Plans: [ironflow.sh/upgrade](https://ironflow.sh/upgrade). Calls paid one by one with [x402](https://docs.ironflow.sh/guides/pay-per-call) (USDC on Base, from $0.001 a call, no key) cost no credits, have free key limits and are for personal use. Every limit: [docs.ironflow.sh/concepts/rate-limits](https://docs.ironflow.sh/concepts/rate-limits).
 
 ## Configuration
 

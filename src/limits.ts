@@ -38,7 +38,7 @@ export function connectStep(client: string | undefined, transport: Transport, ur
 
 // keyHelp is the free key and how to use it, as one clause for the user.
 export function keyHelp(client: string | undefined, transport: Transport): string {
-  return `get a free key at ${KEY_PAGE} (it takes a minute and gives 3,000 credits a month and 14 days of history), then ${connectStep(client, transport)}`;
+  return `get a free key at ${KEY_PAGE} (it takes a minute and gives 1,000 credits a month and 14 days of history), then ${connectStep(client, transport)}`;
 }
 
 // PLANS_PAGE is the plans page, tagged like KEY_PAGE.
@@ -55,7 +55,7 @@ export const MORE_THAN_FREE = `For more than a free key, the plans are at ${PLAN
 // the key is the only way on (0.21.2, 2026-11-22: hosted MCP callers hit the
 // keyless daily limit 174 times in a week, and one account behind it has a key).
 export function keySteps(client: string | undefined, transport: Transport): string {
-  return `1. Get a free key: ${KEY_PAGE} (one minute, no card; 3,000 credits a month and 14 days of history). 2. Then ${connectStep(client, transport)}`;
+  return `1. Get a free key: ${KEY_PAGE} (one minute, no card; 1,000 credits a month and 14 days of history). 2. Then ${connectStep(client, transport)}`;
 }
 
 // The codes a free key lifts for a keyless caller (the API's tierLimitCodes
@@ -78,7 +78,8 @@ export function waitFor(seconds: number): string {
   if (seconds < 90) return "about a minute";
   if (seconds < 3600) return `about ${Math.round(seconds / 60)} minutes`;
   const hours = Math.round(seconds / 3600);
-  return hours === 1 ? "about an hour" : `about ${hours} hours`;
+  if (hours < 48) return hours === 1 ? "about an hour" : `about ${hours} hours`;
+  return `about ${Math.round(hours / 24)} days`;
 }
 
 export interface LimitContext {
@@ -101,7 +102,7 @@ function usedUp(message: string, credits: string, ctx: LimitContext): string {
   // users share one keyless allowance (it counts per IP).
   const shared =
     ctx.transport === "http" && isClaudeAI(ctx.client) ? " claude.ai connects from shared IP addresses, so its users share that allowance." : "";
-  return `the keyless allowance for this IP address is used up (${credits} credits in a rolling 24 hours).${shared}`;
+  return `the keyless allowance for this IP address is used up (${credits} credits a month).${shared}`;
 }
 
 // limitText is the error text for a keyless call that a free key would let
@@ -111,7 +112,7 @@ export function limitText(error: unknown, ctx: LimitContext): string | undefined
   if (ctx.keyed || !(error instanceof ApiError) || !error.code) return undefined;
   const help = keyHelp(ctx.client, ctx.transport);
   if (error.code === "KEYLESS_DAILY_LIMIT") {
-    const credits = /allows ([\d,]+) credits/.exec(error.message)?.[1] ?? "100";
+    const credits = /allows ([\d,]+) credits/.exec(error.message)?.[1] ?? "300";
     // Every tool shares the allowance, so the agent should stop rather than
     // try the next tool (a test session asking why HYPE moved tried three
     // more after the first refusal).
